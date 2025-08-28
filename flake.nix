@@ -52,5 +52,47 @@
         };
       };
     };
+
+    # Thêm cấu hình cho máy cụ thể
+    nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";  # Thay bằng "aarch64-linux" nếu dùng ARM
+      modules = [
+        self.nixosModules.default
+        home-manager.nixosModules.home-manager
+        {
+          # Cấu hình hệ thống
+          networking.hostName = "nixos";  # Thay bằng hostname của bạn
+          services.xserver.enable = true;
+          services.xserver.displayManager.gdm.enable = true;
+          programs.hyprland.enable = true;
+          programs.hyprland.package = inputs.hyprland.packages.${nixpkgs.system}.hyprland;
+
+          # Cấu hình user
+          users.users.mata = {
+            isNormalUser = true;
+            extraGroups = [ "wheel" "networkmanager" ];  # Quyền sudo và mạng
+            #initialPassword = "changeme";  # Đổi mật khẩu sau khi đăng nhập
+          };
+
+          # Cấu hình omarchy
+          omarchy = {
+            full_name = "matacat";
+            email_address = "bllackcat142@gmail.com";
+            theme = "tokyo-night";  # Hoặc "generated_dark", "generated_light"
+            
+          };
+
+          # Cấu hình Home Manager
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            users.mata = {
+              imports = [ self.homeManagerModules.default ];
+              home.stateVersion = "23.11";  # Phù hợp với nixos-unstable
+            };
+          };
+        }
+      ];
+    };
   };
 }
